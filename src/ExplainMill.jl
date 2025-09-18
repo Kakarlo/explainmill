@@ -1,0 +1,57 @@
+module ExplainMill
+
+using ChainRulesCore
+using Clustering
+using DataStructures
+using Distances
+using Duff
+using Flux
+using HierarchicalUtils
+using JSON
+using JsonGrinder
+using Mill
+using Random
+using Setfield
+using SparseArrays
+using StatsBase
+using GLMNet
+
+import Flux: onecold
+
+output(ds::ArrayNode) = ds.data
+include("utils/setops.jl")
+
+include("masks/masks.jl")
+export prunemask, diffmask, HeuristicMask, SimpleMask, ObservationMask
+include("output/json_output.jl")
+
+include("heuristics/const_explainer.jl")
+include("heuristics/daf_explainer.jl")
+include("heuristics/gnn_explainer.jl")
+include("heuristics/grad_explainer.jl")
+include("heuristics/stochastic_explainer.jl")
+include("heuristics/lime_explainer.jl")
+export GnnExplainer, GradExplainer, ConstExplainer
+export StochasticExplainer, DafExplainer, GreedyGradient
+export LimeExplainer
+export stats, heuristic
+
+include("prunemissing.jl")
+include("predict.jl")
+include("partialeval.jl")
+include("pruning/pruning.jl")
+include("utils/lensutils.jl")
+include("utils/treelime.jl")
+include("explain.jl")
+export pruning_methods
+export treelime
+
+include("hierarchical_utils.jl")
+
+Base.show(io::IO, ::T) where {T<:AbstractStructureMask} = print(io, Base.nameof(T))
+Base.show(io::IO, ::MIME"text/plain", n::AbstractStructureMask) = HierarchicalUtils.printtree(io, n; trav=false, htrunc=3, vtrunc=20)
+Base.getindex(n::AbstractStructureMask, i::AbstractString) = HierarchicalUtils.walk(n, i)
+
+export explain, e2boolean, confidence, prune
+export removeabsent, removemissing
+end # module
